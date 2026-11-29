@@ -1,6 +1,6 @@
 
 using System;
-
+// data class for the run
 [Serializable]
 public class RunData
 {

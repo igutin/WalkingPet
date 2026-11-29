@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
-
+// saves the run into a json file
 public class RunSaveSystem : MonoBehaviour
 {
     private string SaveDirectory =>

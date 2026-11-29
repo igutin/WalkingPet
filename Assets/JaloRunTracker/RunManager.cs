@@ -2,7 +2,7 @@
 using System;
 using UnityEngine;
 using TMPro;
-
+// the run part's controls are to get from here
 public class RunManager : MonoBehaviour
 {
     [Header("References")]
@@ -20,7 +20,10 @@ public class RunManager : MonoBehaviour
 
     private DateTime startTime;
     private float elapsedTime;
+    private bool isPaused = false;
 
+    private float pausedDuration = 0f;
+    private DateTime pauseStartTime;
     private void Start()
     {
         gpsManager.OnDistanceUpdated += UpdateDistance;
@@ -30,19 +33,19 @@ public class RunManager : MonoBehaviour
 
         statusText.text = "Not running";
     }
-
+    // the run tracker is only updated when the app is running, and the time is updated in real time
     private void Update()
     {
-        if (!IsRunning)
+        if (!IsRunning || isPaused)
             return;
 
         elapsedTime = (float)(
-            DateTime.UtcNow - startTime.ToUniversalTime()
-        ).TotalSeconds;
+        DateTime.UtcNow - startTime.ToUniversalTime()
+    ).TotalSeconds - pausedDuration;
 
         UpdateTimerDisplay();
     }
-
+    // attached to the start button, when pressed, it will start the run and reset the previous data
     public void StartRun()
     {
         if (IsRunning)
@@ -69,7 +72,7 @@ public class RunManager : MonoBehaviour
 
         Debug.Log("Run started!");
     }
-
+    // attached to the stop button, when pressed, it will stop the run and save the data
     public void StopRun()
     {
         if (!IsRunning)
@@ -103,6 +106,43 @@ public class RunManager : MonoBehaviour
         Debug.Log("Run finished and saved!");
     }
 
+
+    
+    // pauses the run when the app is paused, and resumes it when the app is resumed
+    // pause happens with a button, and resume happens with the same button, but the text changes to "Resume" when paused
+    public void TogglePauseRun()
+    {
+        if (!IsRunning)
+            return;
+
+        if (!isPaused)
+        {
+            // Pause GPS tracking.
+            gpsManager.StopTracking();
+
+            // Record pause start.
+            pauseStartTime = DateTime.UtcNow;
+
+            isPaused = true;
+            statusText.text = "Paused";
+        }
+        else
+        {
+            // Resume GPS tracking.
+            gpsManager.ResetDistanceReference();
+            gpsManager.StartTracking();
+
+            // Calculate how long the run was paused.
+            pausedDuration += (float)(
+                DateTime.UtcNow - pauseStartTime
+            ).TotalSeconds;
+
+            isPaused = false;
+            statusText.text = "Running";
+        }
+    }
+    
+    // Update the distance display in the UI.
     private void UpdateDistance(float distance)
     {
         CurrentDistance = distance;
@@ -113,7 +153,7 @@ public class RunManager : MonoBehaviour
         distanceText.text =
             kilometers.ToString("F2") + " km";
     }
-
+    // Update the timer display in the UI.
     private void UpdateTimerDisplay()
     {
         TimeSpan time = TimeSpan.FromSeconds(elapsedTime);
@@ -125,7 +165,6 @@ public class RunManager : MonoBehaviour
             time.Seconds
         );
     }
-
     private void OnDestroy()
     {
         if (gpsManager != null)

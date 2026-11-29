@@ -5,6 +5,8 @@ using UnityEngine;
 
 public class GPSManager : MonoBehaviour
 {
+    // uses Unity's location service to track the user's GPS location and calculate distance traveled.
+    // It also provides a method for native Android/iOS implementations to submit location data.
     [Header("GPS Settings")]
     [SerializeField] private float desiredAccuracy = 5f;
     [SerializeField] private float updateDistance = 1f;
@@ -253,7 +255,10 @@ public class GPSManager : MonoBehaviour
 
         OnDistanceUpdated?.Invoke(TotalDistance);
     }
-
+    public void ResetDistanceReference()
+    {
+        hasPreviousLocation = false;
+    }
     private void OnDestroy()
     {
         StopTracking();
