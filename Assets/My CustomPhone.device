@@ -1,0 +1,14 @@
+{
+    "friendlyName": "My Custom Resolution",
+    "version": 1,
+    "screens": [
+        {
+            "width": 1080,
+            "height": 1920,
+            "dpi": 400.0
+        }
+    ],
+    "systemInfo": {
+        "operatingSystem": "Android"
+    }
+}
